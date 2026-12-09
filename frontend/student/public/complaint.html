@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabSentry — Report a Problem</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand">
+        <img src="./assets/logo.svg" alt="" width="40" height="40">
+        <span class="brand-text">
+          <span class="brand-title">LabSentry</span>
+          <span class="brand-subtitle">Smart Lab Complaint Reporting</span>
+        </span>
+      </a>
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="./index.html" class="nav-link">QR Codes</a>
+        <a href="./complaint.html" class="nav-link is-active" aria-current="page">Report Problem</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container main-container--narrow">
+    <article class="card">
+      <div class="card-header">
+        <h1 class="page-title">Report a Problem</h1>
+        <p class="page-description">
+          Submit an issue for this laboratory computer so lab technicians can fix it quickly.
+        </p>
+      </div>
+
+      <div id="equipment-alert" class="alert alert--error" role="alert" hidden>
+        <span class="alert-icon" aria-hidden="true">&#10060;</span>
+        <div class="alert-content">
+          <strong id="equipment-alert-title">Invalid or Missing Equipment ID</strong>
+          <span id="equipment-alert-message">
+            Please scan a valid LabSentry QR code on a laboratory computer to report a problem.
+          </span>
+          <div id="equipment-retry-wrap" style="margin-top: 0.5rem;" hidden>
+            <button type="button" id="equipment-retry-btn" class="btn btn--secondary btn--sm">
+              Retry Lookup
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="equipment-banner" class="equipment-banner" hidden>
+        <div class="equipment-meta">
+          <span id="detected-computer-name" class="equipment-meta-title">Lab Workstation</span>
+          <span id="detected-lab-name" class="equipment-meta-sub">Computer Lab</span>
+        </div>
+        <span id="detected-equipment-badge" class="badge">LAB-000</span>
+      </div>
+
+      <div id="form-status-alert" class="alert alert--error" role="alert" hidden>
+        <span class="alert-icon" aria-hidden="true">&#9888;&#65039;</span>
+        <div class="alert-content">
+          <strong id="form-status-title">Submission Failed</strong>
+          <span id="form-status-message"></span>
+        </div>
+      </div>
+
+      <form id="complaint-form" method="POST" novalidate>
+        <div class="form-group">
+          <label for="equipmentId" class="form-label">
+            Equipment ID <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <span id="equipmentId-hint" class="field-hint">
+            Automatically detected from the scanned QR code (read-only).
+          </span>
+          <input
+            type="text"
+            id="equipmentId"
+            name="equipmentId"
+            class="form-control"
+            readonly
+            aria-readonly="true"
+            required
+            aria-describedby="equipmentId-hint"
+            data-error="equipmentId-error"
+            placeholder="Not detected"
+          >
+          <div id="equipmentId-error" class="error-msg">
+            <span role="img" aria-label="Error">&#10060;</span>
+            <span id="equipmentId-error-text">Valid Equipment ID is required. Scan a QR code to continue.</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="rollNumber" class="form-label">
+            Roll Number <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <span id="rollNumber-hint" class="field-hint">
+            Example: 22CS045 or 1CR22CS001
+          </span>
+          <input
+            type="text"
+            id="rollNumber"
+            name="rollNumber"
+            class="form-control"
+            required
+            minlength="2"
+            maxlength="30"
+            autocorrect="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            enterkeyhint="next"
+            aria-describedby="rollNumber-hint"
+            data-error="rollNumber-error"
+            placeholder="Enter your college roll number"
+          >
+          <div id="rollNumber-error" class="error-msg">
+            <span role="img" aria-label="Error">&#10060;</span>
+            <span id="rollNumber-error-text">Please enter a valid roll number.</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="category" class="form-label">
+            Complaint Category <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <select
+            id="category"
+            name="category"
+            class="form-control"
+            required
+            data-error="category-error"
+          >
+            <option value="" disabled selected>Select a category...</option>
+            <option value="Hardware">Hardware</option>
+            <option value="Software">Software</option>
+            <option value="Network">Network</option>
+            <option value="Electrical">Electrical</option>
+            <option value="Other">Other</option>
+          </select>
+          <div id="category-error" class="error-msg">
+            <span role="img" aria-label="Error">&#10060;</span>
+            <span id="category-error-text">Please select a complaint category.</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="severity" class="form-label">
+            Issue Severity <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <span id="severity-hint" class="field-hint">
+            Critical: system unusable or dangerous; Moderate: impaired workflow; Minor: small inconvenience.
+          </span>
+          <select
+            id="severity"
+            name="severity"
+            class="form-control"
+            required
+            aria-describedby="severity-hint"
+            data-error="severity-error"
+          >
+            <option value="" disabled selected>Select severity level...</option>
+            <option value="Critical">Critical — Major failure or urgent hazard</option>
+            <option value="Moderate">Moderate — Slows down or partially blocks work</option>
+            <option value="Minor">Minor — Small issue, workaround available</option>
+          </select>
+          <div id="severity-error" class="error-msg">
+            <span role="img" aria-label="Error">&#10060;</span>
+            <span id="severity-error-text">Please select an issue severity level.</span>
+          </div>
+        </div>
+
+        <fieldset class="form-group impact-fieldset">
+          <legend class="form-label">Impact &amp; Safety Checks (Optional)</legend>
+          <span class="field-hint">Select all conditions that apply to this problem.</span>
+          <div class="checkbox-group">
+            <label class="checkbox-item" for="safetyConcern">
+              <input type="checkbox" id="safetyConcern" name="safetyConcern">
+              <span>Safety risk (sparks, smoke, exposed wiring)</span>
+            </label>
+            <label class="checkbox-item" for="multipleUsersAffected">
+              <input type="checkbox" id="multipleUsersAffected" name="multipleUsersAffected">
+              <span>More than one user is affected</span>
+            </label>
+            <label class="checkbox-item" for="equipmentUnavailable">
+              <input type="checkbox" id="equipmentUnavailable" name="equipmentUnavailable">
+              <span>The computer cannot be used at all</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="form-group">
+          <label for="description" class="form-label">
+            Problem Description <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <span id="description-hint" class="field-hint">
+            Describe what went wrong (5 to 1000 characters, e.g., monitor blank, keyboard keys stuck, no internet).
+          </span>
+          <textarea
+            id="description"
+            name="description"
+            class="form-control"
+            required
+            minlength="5"
+            maxlength="1000"
+            aria-describedby="description-hint"
+            data-error="description-error"
+            placeholder="Write a clear description of the issue..."
+          ></textarea>
+          <div id="description-counter" class="char-counter" aria-live="off">0 / 1000 characters</div>
+          <div id="description-error" class="error-msg">
+            <span role="img" aria-label="Error">&#10060;</span>
+            <span id="description-error-text">Please describe the problem (5 to 1000 characters).</span>
+          </div>
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn btn--primary btn--full">
+          <span id="submit-spinner" class="spinner" hidden aria-hidden="true"></span>
+          <span id="submit-btn-text">Submit Complaint</span>
+        </button>
+      </form>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    LabSentry &bull; Student Complaint &amp; QR Module (Member 1)
+  </footer>
+
+  <script src="./assets/app-data.js"></script>
+  <script src="./complaint.js"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "LabSentry API v3",
+    "description": "Postman collection for LabSentry QR-based Computer Laboratory Complaint Management System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "complaintId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health & Readiness",
+      "item": [
+        {
+          "name": "Health Check (GET /)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/" }
+        },
+        {
+          "name": "Database Readiness (GET /api/ready)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/ready" }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Admin Login (saves token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 200 && json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@labsentry.edu\",\n  \"password\": \"your-admin-password\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Equipment",
+      "item": [
+        {
+          "name": "List Equipment (Public limited / Admin full)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/equipment" }
+        },
+        {
+          "name": "Get Equipment By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/equipment/LAB-101-PC-04"
+          }
+        },
+        {
+          "name": "Get Equipment Complaint History (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/equipment/LAB-101-PC-04/complaints"
+          }
+        },
+        {
+          "name": "Register Equipment (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentId\": \"LAB-101-PC-05\",\n  \"equipmentName\": \"Dell OptiPlex 7090 Tower\",\n  \"equipmentType\": \"Desktop Workstation\",\n  \"labNumber\": \"Lab 101\"\n}"
+            },
+            "url": "{{baseUrl}}/api/equipment"
+          }
+        },
+        {
+          "name": "Update / Reactivate Equipment (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true,\n  \"condition\": \"Good\"\n}"
+            },
+            "url": "{{baseUrl}}/api/equipment/LAB-101-PC-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Complaints & Dashboard",
+      "item": [
+        {
+          "name": "Submit Complaint (Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 201 && json.data && json.data.complaintId) {",
+                  "  pm.collectionVariables.set('complaintId', json.data.complaintId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentId\": \"LAB-101-PC-04\",\n  \"category\": \"Electrical\",\n  \"description\": \"Power strip sparking intermittently beneath desk\",\n  \"severity\": \"Critical\",\n  \"safetyConcern\": true,\n  \"multipleUsersAffected\": false,\n  \"equipmentUnavailable\": true,\n  \"submittedBy\": \"22CS045\"\n}"
+            },
+            "url": "{{baseUrl}}/api/complaints"
+          }
+        },
+        {
+          "name": "Dashboard Stats (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/dashboard/stats"
+          }
+        },
+        {
+          "name": "List Complaints (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/complaints?page=1&limit=100"
+          }
+        },
+        {
+          "name": "Get Complaint By ID (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/complaints/{{complaintId}}"
+          }
+        },
+        {
+          "name": "Update Complaint Status & Note (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"In Progress\",\n  \"note\": \"Technician assigned for electrical inspection.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/complaints/{{complaintId}}/status"
+          }
+        },
+        {
+          "name": "Override Complaint Priority (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priority\": \"High\"\n}"
+            },
+            "url": "{{baseUrl}}/api/complaints/{{complaintId}}/priority"
+          }
+        }
+      ]
+    }
+  ]
+}

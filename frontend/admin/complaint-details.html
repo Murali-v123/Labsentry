@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complaint Details — LabSentry</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/dashboard.css" rel="stylesheet">
+  <link href="css/complaints.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body class="ls-body">
+  <div class="ls-shell">
+    <aside id="sidebarContainer" class="ls-sidebar"></aside>
+    <div id="sidebarBackdrop" class="ls-sidebar-backdrop"></div>
+
+    <div class="ls-main">
+      <header id="headerContainer" class="ls-header"></header>
+
+      <main class="ls-content">
+        <div id="dataModeBanner"></div>
+        <div class="mb-3">
+          <a href="complaints.html" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to All Complaints
+          </a>
+        </div>
+
+        <div id="detailsErrorBanner"></div>
+        <div id="detailsLoading" class="ls-card p-5 text-center text-muted">
+          <div class="spinner-border spinner-border-sm me-2"></div>Loading complaint details...
+        </div>
+
+        <div id="detailsContent" class="d-none">
+          <div id="safetyAlertDetailBanner"></div>
+
+          <div class="row g-3">
+            <!-- Left Column: Complaint Info, Priority Engine & History -->
+            <div class="col-12 col-lg-7">
+              <div class="ls-card p-3 p-md-4 mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                  <div>
+                    <div class="small text-muted">Complaint ID</div>
+                    <h2 class="h4 fw-bold mb-1" id="detailComplaintId">—</h2>
+                    <div class="small text-muted" id="detailSubmittedMeta">—</div>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2 align-items-center" id="detailBadges"></div>
+                </div>
+
+                <div class="mb-3">
+                  <div class="small fw-semibold text-muted mb-1">Problem Description</div>
+                  <div class="p-3 rounded bg-light border" id="detailDescription"></div>
+                </div>
+
+                <div class="row g-2 small mb-3">
+                  <div class="col-sm-4">
+                    <div class="text-muted">Category</div>
+                    <div class="fw-semibold" id="detailCategory">—</div>
+                  </div>
+                  <div class="col-sm-4">
+                    <div class="text-muted">Severity Input</div>
+                    <div class="fw-semibold" id="detailSeverity">—</div>
+                  </div>
+                  <div class="col-sm-4">
+                    <div class="text-muted">Submitted By</div>
+                    <div class="fw-semibold" id="detailSubmittedBy">—</div>
+                  </div>
+                </div>
+
+                <div id="detailImageWrap" class="d-none mt-3">
+                  <div class="small fw-semibold text-muted mb-1">Uploaded Attachment</div>
+                  <img id="detailImage" class="ls-evidence-img border" alt="Complaint Attachment">
+                </div>
+              </div>
+
+              <!-- Explainable Priority Card -->
+              <div class="ls-card p-3 p-md-4 mb-3">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <div id="priorityScoreRing" class="ls-score-ring ring-low">
+                    <span class="fs-4 lh-1" id="priorityScoreValue">0</span>
+                    <span style="font-size:0.65rem;">/ 100</span>
+                  </div>
+                  <div>
+                    <h3 class="h6 fw-bold mb-1">Rule-Based Priority Assessment</h3>
+                    <p class="small mb-0 text-muted" id="priorityExplanationText">—</p>
+                  </div>
+                </div>
+                <div id="priorityFactorList" class="d-flex flex-wrap gap-2 mb-3"></div>
+
+                <div class="border-top pt-3">
+                  <div class="small fw-semibold mb-2">Recalculate Priority Factors (Admin Verification)</div>
+                  <div class="row g-2 align-items-center small">
+                    <div class="col-sm-4">
+                      <label for="recalcSeverity" class="form-label mb-1">Severity</label>
+                      <select id="recalcSeverity" class="form-select form-select-sm">
+                        <option value="Critical">Critical (40 pts)</option>
+                        <option value="Moderate">Moderate (25 pts)</option>
+                        <option value="Minor">Minor (10 pts)</option>
+                      </select>
+                    </div>
+                    <div class="col-sm-8 d-flex flex-wrap gap-3 pt-sm-3">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="recalcSafety">
+                        <label class="form-check-label" for="recalcSafety">Safety Concern (+30)</label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="recalcMultiUsers">
+                        <label class="form-check-label" for="recalcMultiUsers">Multiple Users (+15)</label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="recalcUnavailable">
+                        <label class="form-check-label" for="recalcUnavailable">Unavailable (+15)</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="border-top pt-3 mt-3" id="manualPriorityOverrideWrap">
+                  <div class="small fw-semibold mb-2">Manual Priority Override (Admin)</div>
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <select id="overridePrioritySelect" class="form-select form-select-sm" style="max-width: 180px;">
+                      <option value="High">High</option>
+                      <option value="Medium">Medium</option>
+                      <option value="Low">Low</option>
+                    </select>
+                    <button type="button" id="overridePriorityBtn" class="btn btn-sm btn-outline-dark">
+                      Save Manual Priority
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Previous Complaints for Same Equipment -->
+              <div class="ls-card p-3 p-md-4">
+                <h3 class="h6 fw-bold mb-2">Previous Complaints for Same Equipment</h3>
+                <div id="sameEquipmentHistory"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Equipment Info & Status Management -->
+            <div class="col-12 col-lg-5">
+              <div class="ls-card p-3 p-md-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h3 class="h6 fw-bold mb-0">Equipment Details</h3>
+                  <a id="viewEquipmentLink" href="equipment.html" class="btn btn-sm btn-outline-primary">Full Asset Profile</a>
+                </div>
+                <div id="equipmentSummaryBody" class="small"></div>
+              </div>
+
+              <!-- Status & Maintenance Notes Form -->
+              <div class="ls-card p-3 p-md-4 mb-3">
+                <h3 class="h6 fw-bold mb-3">Update Status &amp; Maintenance Notes</h3>
+                <form id="statusUpdateForm" novalidate>
+                  <div class="mb-3">
+                    <label for="statusSelect" class="form-label small fw-semibold">Complaint Status</label>
+                    <select id="statusSelect" class="form-select">
+                      <option value="Pending">Pending</option>
+                      <option value="In Progress">In Progress</option>
+                      <option value="Resolved">Resolved</option>
+                      <option value="Duplicate">Duplicate (Exclude from Failure Count)</option>
+                      <option value="Withdrawn">Withdrawn (Exclude from Failure Count)</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="repairNoteInput" class="form-label small fw-semibold">Add Repair / Maintenance Note</label>
+                    <textarea id="repairNoteInput" class="form-control" rows="3" placeholder="Document inspection findings, parts replaced, or follow-up actions..."></textarea>
+                  </div>
+                  <button type="submit" id="saveStatusBtn" class="btn btn-primary w-100 fw-semibold">
+                    <i class="bi bi-check2-square me-1"></i> Save Status &amp; Note
+                  </button>
+                </form>
+              </div>
+
+              <!-- Repair Notes Log -->
+              <div class="ls-card p-3 p-md-4">
+                <h3 class="h6 fw-bold mb-3">Repair Notes History</h3>
+                <div id="notesTimeline"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal fade" id="confirmStatusModal" tabindex="-1" aria-labelledby="confirmStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="confirmStatusModalLabel">Confirm Complaint Update</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body small" id="confirmModalBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="confirmSaveBtn">Confirm Update</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sampleData.js"></script>
+  <script src="js/priorityEngine.js"></script>
+  <script src="js/failureDetection.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/complaintDetails.js"></script>
+</body>
+</html>

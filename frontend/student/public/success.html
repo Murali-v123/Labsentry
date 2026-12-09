@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabSentry — Complaint Submitted</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand">
+        <img src="./assets/logo.svg" alt="" width="40" height="40">
+        <span class="brand-text">
+          <span class="brand-title">LabSentry</span>
+          <span class="brand-subtitle">Smart Lab Complaint Reporting</span>
+        </span>
+      </a>
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="./index.html" class="nav-link">QR Codes</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container main-container--narrow">
+    <article id="success-card" class="card success-card" hidden>
+      <div class="success-icon-circle" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6L9 17l-5-5" />
+        </svg>
+      </div>
+
+      <h1 class="page-title">Complaint submitted successfully.</h1>
+      <p class="page-description">
+        Thank you for reporting this issue! Your complaint has been sent to the laboratory support team for review.
+      </p>
+
+      <div class="details-list" aria-label="Submission confirmation details">
+        <div class="details-row" id="complaint-id-row">
+          <span class="details-key">Complaint ID</span>
+          <span id="confirm-complaint-id" class="details-value">Assigned by backend</span>
+        </div>
+        <div class="details-row">
+          <span class="details-key">Equipment ID</span>
+          <span id="confirm-equipment-id" class="details-value">—</span>
+        </div>
+        <div class="details-row" id="category-row" hidden>
+          <span class="details-key">Category</span>
+          <span id="confirm-category" class="details-value">—</span>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <a href="./index.html" class="btn btn--primary">Return to Home</a>
+        <a id="report-another-link" href="./complaint.html" class="btn btn--secondary" hidden>
+          Report Another Issue
+        </a>
+      </div>
+    </article>
+
+    <article id="no-submission-card" class="card success-card" hidden>
+      <h1 class="page-title">No Recent Complaint Submission</h1>
+      <p class="page-description">
+        To report a laboratory computer issue, please scan the QR code on the computer desk or select a device from the home page.
+      </p>
+      <div class="action-row" style="margin-top: 1.5rem;">
+        <a href="./index.html" class="btn btn--primary">Return to Home</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    LabSentry &bull; Student Complaint &amp; QR Module (Member 1)
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const urlEquipmentId = String(params.get('equipmentId') || '').trim().toUpperCase();
+      const urlComplaintId = String(params.get('complaintId') || '').trim();
+
+      let stored = null;
+      try {
+        const raw = sessionStorage.getItem('labsentry_last_submission');
+        if (raw) {
+          stored = JSON.parse(raw);
+        }
+      } catch {
+        stored = null;
+      }
+
+      const equipmentId = (stored && stored.equipmentId) || urlEquipmentId;
+      const complaintId = (stored && stored.complaintId) || urlComplaintId;
+      const category = (stored && stored.category) || '';
+
+      const successCard = document.getElementById('success-card');
+      const noSubmissionCard = document.getElementById('no-submission-card');
+
+      if (!equipmentId) {
+        noSubmissionCard.hidden = false;
+        return;
+      }
+
+      document.getElementById('confirm-equipment-id').textContent = equipmentId;
+
+      const complaintIdEl = document.getElementById('confirm-complaint-id');
+      if (complaintId) {
+        complaintIdEl.textContent = complaintId;
+      } else {
+        complaintIdEl.textContent = 'Recorded (ID not returned by server)';
+      }
+
+      if (category) {
+        document.getElementById('confirm-category').textContent = category;
+        document.getElementById('category-row').hidden = false;
+      }
+
+      const anotherLink = document.getElementById('report-another-link');
+      anotherLink.href = `./complaint.html?equipmentId=${encodeURIComponent(equipmentId)}`;
+      anotherLink.hidden = false;
+
+      successCard.hidden = false;
+    })();
+  </script>
+</body>
+</html>

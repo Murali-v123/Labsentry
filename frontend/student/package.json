@@ -1,0 +1,24 @@
+{
+  "name": "labsentry-member1",
+  "version": "1.0.0",
+  "description": "LabSentry Member 1 Module - QR Code Generation & Student Complaint Reporting Interface",
+  "private": true,
+  "scripts": {
+    "generate-qr": "node scripts/generate-qr.js",
+    "check-consistency": "node scripts/check-consistency.js"
+  },
+  "keywords": [
+    "labsentry",
+    "qr-code",
+    "complaint-reporting",
+    "college-project"
+  ],
+  "author": "LabSentry Member 1",
+  "license": "MIT",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "main": "index.js",
+  "devDependencies": {},
+  "type": "commonjs"
+}

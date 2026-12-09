@@ -1,0 +1,31 @@
+@media (max-width: 991.98px) {
+  .ls-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .ls-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .ls-main {
+    margin-left: 0;
+  }
+
+  .ls-content {
+    padding: 1rem;
+  }
+
+  .ls-header {
+    padding: 0.75rem 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ls-chart-wrap {
+    height: 225px;
+  }
+
+  .ls-description-cell {
+    max-width: 180px;
+  }
+}

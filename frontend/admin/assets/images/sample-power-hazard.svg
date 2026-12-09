@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#18181b"/>
+  <rect x="60" y="40" width="520" height="280" rx="12" fill="#27272a" stroke="#52525b" stroke-width="2"/>
+  <circle cx="320" cy="145" r="46" fill="rgba(239,68,68,0.18)" stroke="#ef4444" stroke-width="3"/>
+  <path d="M320 120 L306 149 H322 L316 172 L336 141 H320 Z" fill="#f59e0b"/>
+  <text x="320" y="225" text-anchor="middle" fill="#fca5a5" font-family="sans-serif" font-size="19" font-weight="bold">Exposed Power Strip Sparking Near Workstation</text>
+  <text x="320" y="255" text-anchor="middle" fill="#a1a1aa" font-family="sans-serif" font-size="14">Equipment: LAB-102-PC-07 | Safety Hazard Reported</text>
+</svg>

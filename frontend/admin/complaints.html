@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Complaints — LabSentry</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/dashboard.css" rel="stylesheet">
+  <link href="css/complaints.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body class="ls-body">
+  <div class="ls-shell">
+    <aside id="sidebarContainer" class="ls-sidebar"></aside>
+    <div id="sidebarBackdrop" class="ls-sidebar-backdrop"></div>
+
+    <div class="ls-main">
+      <header id="headerContainer" class="ls-header"></header>
+
+      <main class="ls-content">
+        <div id="dataModeBanner"></div>
+        <div id="complaintsErrorBanner"></div>
+
+        <!-- Priority Analysis Summary Panel (visible in Priority Analysis view or toggleable) -->
+        <section id="prioritySummaryPanel" class="ls-card p-3 mb-3 d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+              <h2 class="h6 fw-bold mb-1">
+                <i class="bi bi-shield-exclamation text-danger me-1"></i>
+                Rule-Based Priority Analysis
+              </h2>
+              <p class="small text-muted mb-2">
+                Explainable deterministic scoring (not machine learning):
+                <strong>Severity</strong> (Critical 40 / Moderate 25 / Minor 10) +
+                <strong>Safety Concern</strong> (+30, triggers immediate-review alert) +
+                <strong>Multiple Users</strong> (+15) +
+                <strong>Equipment Unavailable</strong> (+15).
+                Bands: High (70–100), Medium (40–69), Low (0–39).
+              </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2" id="prioritySummaryBadges"></div>
+          </div>
+        </section>
+
+        <!-- Search & Filters -->
+        <section class="ls-card p-3 mb-3 ls-filter-bar" aria-label="Filter Complaints">
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-4 col-lg-3">
+              <label for="searchInput" class="form-label">Search Complaint / Equipment ID</label>
+              <div class="input-group input-group-sm">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" id="searchInput" class="form-control" placeholder="e.g. CMP-2026-0118 or LAB-101-PC-04">
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+              <label for="categoryFilter" class="form-label">Category</label>
+              <select id="categoryFilter" class="form-select form-select-sm">
+                <option value="All">All Categories</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Software">Software</option>
+                <option value="Network">Network</option>
+                <option value="Electrical">Electrical</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+              <label for="statusFilter" class="form-label">Status</label>
+              <select id="statusFilter" class="form-select form-select-sm">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Duplicate">Duplicate</option>
+                <option value="Withdrawn">Withdrawn</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+              <label for="priorityFilter" class="form-label">Priority</label>
+              <select id="priorityFilter" class="form-select form-select-sm">
+                <option value="All">All Priorities</option>
+                <option value="High">High (70–100)</option>
+                <option value="Medium">Medium (40–69)</option>
+                <option value="Low">Low (0–39)</option>
+                <option value="Safety">Safety Alerts Only</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+              <label for="sortSelect" class="form-label">Sort By</label>
+              <select id="sortSelect" class="form-select form-select-sm">
+                <option value="priority_desc">Priority (High → Low)</option>
+                <option value="priority_asc">Priority (Low → High)</option>
+                <option value="date_desc">Date (Newest First)</option>
+                <option value="date_asc">Date (Oldest First)</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4 col-lg-1 d-grid">
+              <button type="button" id="resetFiltersBtn" class="btn btn-outline-secondary btn-sm">
+                Reset
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Complaints Table -->
+        <section class="ls-card p-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h6 fw-bold mb-0" id="tableTitle">Complaints Queue</h2>
+              <small class="text-muted" id="resultsCountText">Loading complaints...</small>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="showExplanationToggle">
+              <label class="form-check-label small" for="showExplanationToggle">Show Priority Explanations</label>
+            </div>
+          </div>
+
+          <div id="complaintsTableWrap" class="table-responsive">
+            <div class="text-center py-5 text-muted">
+              <div class="spinner-border spinner-border-sm me-2"></div>Loading complaints...
+            </div>
+          </div>
+
+          <nav aria-label="Complaints pagination" class="mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2" id="paginationWrap"></nav>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sampleData.js"></script>
+  <script src="js/priorityEngine.js"></script>
+  <script src="js/failureDetection.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/complaints.js"></script>
+</body>
+</html>

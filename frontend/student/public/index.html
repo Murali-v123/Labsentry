@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabSentry — Laboratory QR Codes</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand">
+        <img src="./assets/logo.svg" alt="" width="40" height="40">
+        <span class="brand-text">
+          <span class="brand-title">LabSentry</span>
+          <span class="brand-subtitle">Smart Lab Complaint Reporting</span>
+        </span>
+      </a>
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="./index.html" class="nav-link is-active" aria-current="page">QR Codes</a>
+        <a href="./complaint.html?equipmentId=LAB-101-PC-04" class="nav-link">Sample Complaint</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section class="toolbar" aria-labelledby="qr-page-heading">
+      <div>
+        <h1 id="qr-page-heading" class="page-title">Laboratory Equipment QR Codes</h1>
+        <p class="page-description">
+          Preview, test, or download individual PNG QR codes for each laboratory computer.
+        </p>
+      </div>
+      <div class="config-pill-group" id="config-summary"></div>
+    </section>
+
+    <div id="localhost-warning" class="alert alert--warning" role="status" hidden>
+      <span class="alert-icon" aria-hidden="true">&#9888;&#65039;</span>
+      <div class="alert-content">
+        <strong>Local Development URL Active</strong>
+        <span>
+          These QR codes point to <code>localhost</code>. Before printing for lab desks, update
+          <code>BASE_URL</code> in <code>config/config.js</code> to your deployed domain and re-run
+          <code>npm run generate-qr</code>.
+        </span>
+      </div>
+    </div>
+
+    <div id="empty-state" class="alert alert--error" role="alert" hidden>
+      <span class="alert-icon" aria-hidden="true">&#10060;</span>
+      <div class="alert-content">
+        <strong>QR Code Data Not Found</strong>
+        <span>
+          Run <code>npm run generate-qr</code> in the project root to generate QR images and runtime data.
+        </span>
+      </div>
+    </div>
+
+    <section id="qr-grid" class="qr-grid" aria-label="Generated Equipment QR Codes"></section>
+  </main>
+
+  <footer class="site-footer">
+    LabSentry &bull; Student Complaint &amp; QR Module (Member 1)
+  </footer>
+
+  <script src="./assets/app-data.js"></script>
+  <script>
+    (function () {
+      const data = window.LABSENTRY_DATA;
+      const grid = document.getElementById('qr-grid');
+      const summary = document.getElementById('config-summary');
+      const localhostWarning = document.getElementById('localhost-warning');
+      const emptyState = document.getElementById('empty-state');
+
+      if (!data || !Array.isArray(data.equipment) || data.equipment.length === 0) {
+        emptyState.hidden = false;
+        return;
+      }
+
+      const baseUrl = data.config?.BASE_URL || '';
+      if (/localhost|127\.0\.0\.1/i.test(baseUrl)) {
+        localhostWarning.hidden = false;
+      }
+
+      const totalPill = document.createElement('span');
+      totalPill.className = 'config-pill';
+      totalPill.innerHTML = 'Computers: <strong></strong>';
+      totalPill.querySelector('strong').textContent = String(data.equipment.length);
+
+      const urlPill = document.createElement('span');
+      urlPill.className = 'config-pill';
+      urlPill.innerHTML = 'Base URL: <strong></strong>';
+      urlPill.querySelector('strong').textContent = baseUrl;
+
+      summary.append(totalPill, urlPill);
+
+      const fragment = document.createDocumentFragment();
+
+      data.equipment.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'qr-card';
+
+        const labBadge = document.createElement('span');
+        labBadge.className = 'qr-card-lab';
+        labBadge.textContent = item.labName;
+
+        const nameEl = document.createElement('h2');
+        nameEl.className = 'qr-card-name';
+        nameEl.textContent = item.computerName;
+
+        const frame = document.createElement('div');
+        frame.className = 'qr-frame';
+
+        const img = document.createElement('img');
+        img.className = 'qr-image';
+        img.src = item.qrImagePath;
+        img.alt = `QR code for ${item.equipmentId} (${item.computerName})`;
+        img.width = 190;
+        img.height = 190;
+        frame.appendChild(img);
+
+        const idEl = document.createElement('div');
+        idEl.className = 'qr-equipment-id';
+        idEl.textContent = item.equipmentId;
+
+        const urlEl = document.createElement('div');
+        urlEl.className = 'qr-url';
+        urlEl.textContent = item.targetUrl;
+
+        const actions = document.createElement('div');
+        actions.className = 'qr-actions';
+
+        const downloadLink = document.createElement('a');
+        downloadLink.className = 'btn btn--primary btn--sm btn--full';
+        downloadLink.href = item.qrImagePath;
+        downloadLink.download = `${item.equipmentId}-QR.png`;
+        downloadLink.textContent = `Download ${item.equipmentId} PNG`;
+
+        const testLink = document.createElement('a');
+        testLink.className = 'btn btn--secondary btn--sm btn--full';
+        testLink.href = `./complaint.html?equipmentId=${encodeURIComponent(item.equipmentId)}`;
+        testLink.textContent = `Open Complaint Form`;
+
+        actions.append(downloadLink, testLink);
+        card.append(labBadge, nameEl, frame, idEl, urlEl, actions);
+        fragment.appendChild(card);
+      });
+
+      grid.appendChild(fragment);
+    })();
+  </script>
+</body>
+</html>

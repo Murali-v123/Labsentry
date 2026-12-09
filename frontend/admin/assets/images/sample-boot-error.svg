@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#0f172a"/>
+  <rect x="40" y="30" width="560" height="300" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <rect x="70" y="60" width="500" height="210" rx="6" fill="#0b1120" stroke="#475569" stroke-width="2"/>
+  <text x="95" y="105" fill="#38bdf8" font-family="monospace" font-size="18" font-weight="bold">BOOT ERROR: PXE-E61 Media Test Failure</text>
+  <text x="95" y="138" fill="#f87171" font-family="monospace" font-size="15">SMART Status BAD - Primary NVMe0n1 Read Fault</text>
+  <text x="95" y="168" fill="#cbd5e1" font-family="monospace" font-size="14">Equipment: LAB-101-PC-04 | Alert: Immediate Check</text>
+  <path d="M95 195 H540" stroke="#334155" stroke-width="1"/>
+  <text x="95" y="225" fill="#94a3b8" font-family="monospace" font-size="13">Student uploaded screen capture from Lab 101 terminal.</text>
+  <rect x="255" y="285" width="130" height="16" rx="4" fill="#475569"/>
+</svg>
