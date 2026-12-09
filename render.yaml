@@ -1,0 +1,58 @@
+services:
+  - type: web
+    name: labsentry-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_EXPIRES_IN
+        value: 2h
+      - key: ADMIN_DISPLAY_ROLE
+        value: Lab Administrator
+      - key: COMPLAINT_RATE_LIMIT_MAX
+        value: "30"
+      - key: COMPLAINT_RATE_LIMIT_WINDOW_MS
+        value: "900000"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: STUDENT_FRONTEND_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+
+  - type: web
+    name: labsentry-student
+    runtime: static
+    rootDir: frontend/student
+    buildCommand: npm install && npm run generate-qr
+    staticPublishPath: public
+    envVars:
+      - key: BASE_URL
+        sync: false
+      - key: API_BASE_URL
+        sync: false
+
+  - type: web
+    name: labsentry-admin
+    runtime: static
+    rootDir: frontend/admin
+    buildCommand: node scripts/build-config.js
+    staticPublishPath: .
+    envVars:
+      - key: API_BASE_URL
+        sync: false
+      - key: STUDENT_BASE_URL
+        sync: false

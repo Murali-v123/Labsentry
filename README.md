@@ -126,9 +126,10 @@ node --test tests/api.test.js
 
 ---
 
-## Fresh GitHub & Render Deployment
-See [DEPLOYMENT.md](DEPLOYMENT.md) for full step-by-step instructions on:
-1. Pushing to a fresh GitHub repository (`LabSentry`)
-2. Creating the 3 Render services (Backend Web Service, Student Static Site, Admin Static Site)
-3. Updating `STUDENT_FRONTEND_URL` and `FRONTEND_URL` on Render
-4. Regenerating final production QR codes (using the deployed student URL, never `localhost`) before printing.
+## Render Blueprint & GitHub Deployment
+The repository includes a root [render.yaml](render.yaml) Blueprint defining all three Render services (`labsentry-backend`, `labsentry-student`, and `labsentry-admin`).
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the complete Render Blueprint guide, including:
+1. Connecting `Murali-v123/Labsentry` (`main`) via **New + → Blueprint** on Render
+2. Entering manual `sync: false` secrets (`MONGO_URI`, `ADMIN_*`) and wiring post-deploy URLs (`FRONTEND_URL`, `STUDENT_FRONTEND_URL`, `API_BASE_URL`, `BASE_URL`, `STUDENT_BASE_URL`)
+3. One-time Atlas seeding (`npm run seed`) and generating final production QR codes (never `localhost`).

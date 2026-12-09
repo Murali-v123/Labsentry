@@ -123,7 +123,12 @@ LabSentry/
 
 ---
 
-## 10. Security & Limitations
+## 10. Render Blueprint Deployment
+Use the root `render.yaml` Blueprint (**New + → Blueprint** on Render) to provision `labsentry-backend`, `labsentry-student`, and `labsentry-admin` together. See [../DEPLOYMENT.md](../DEPLOYMENT.md) for exact environment variable wiring, Atlas setup, and post-deploy QR regeneration.
+
+---
+
+## 11. Security & Limitations
 - Public endpoints are strictly limited to `GET /`, `GET /api/ready`, `POST /api/auth/login`, `GET /api/equipment`, `GET /api/equipment/:id`, and `POST /api/complaints`.
 - Stateless JWT logout (tokens remain valid until expiry; no revocation list).
 - Single admin account; in-memory per-IP rate limiter (resets on restart); no image upload; no email notifications.
