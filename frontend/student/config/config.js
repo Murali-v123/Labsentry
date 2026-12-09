@@ -1,23 +1,28 @@
+
 /**
  * LabSentry Member 1 - Central Configuration
  *
- * Update BASE_URL before printing final QR codes for production deployment.
- * Example after deployment: 'https://YOUR-STUDENT-DOMAIN'
- * Update API_BASE_URL to match Member 2's deployed or local backend URL.
+ * Production configuration for Render deployment.
  */
 
 (function (root, factory) {
   const config = factory();
+
   if (typeof module === 'object' && module.exports) {
     module.exports = config;
   } else {
     root.LABSENTRY_CONFIG = config;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  const BASE_URL = 'http://localhost:5500';
+
+  // Production student frontend URL
+  const BASE_URL = 'https://labsentry-student.onrender.com';
+
   const COMPLAINT_PAGE_PATH = '/complaint.html';
 
-  const API_BASE_URL = 'http://localhost:5000';
+  // Production backend API URL
+  const API_BASE_URL = 'https://labsentry-backend.onrender.com';
+
   const COMPLAINT_ENDPOINT = '/api/complaints';
   const EQUIPMENT_ENDPOINT = '/api/equipment';
 
@@ -29,7 +34,11 @@
     'Other',
   ];
 
-  const COMPLAINT_SEVERITIES = ['Critical', 'Moderate', 'Minor'];
+  const COMPLAINT_SEVERITIES = [
+    'Critical',
+    'Moderate',
+    'Minor'
+  ];
 
   const REQUEST_TIMEOUT_MS = 15000;
 
@@ -39,27 +48,42 @@
 
   function buildComplaintPageUrl(equipmentId, overrideBaseUrl) {
     const base = normalizeBaseUrl(overrideBaseUrl || BASE_URL);
+
     const cleanPath = COMPLAINT_PAGE_PATH.startsWith('/')
       ? COMPLAINT_PAGE_PATH
       : `/${COMPLAINT_PAGE_PATH}`;
+
     const url = new URL(`${base}${cleanPath}`);
-    url.searchParams.set('equipmentId', String(equipmentId || '').trim().toUpperCase());
+
+    url.searchParams.set(
+      'equipmentId',
+      String(equipmentId || '').trim().toUpperCase()
+    );
+
     return url.toString();
   }
 
   function getComplaintApiUrl(overrideApiBaseUrl) {
-    const apiBase = normalizeBaseUrl(overrideApiBaseUrl || API_BASE_URL);
+    const apiBase = normalizeBaseUrl(
+      overrideApiBaseUrl || API_BASE_URL
+    );
+
     const endpoint = COMPLAINT_ENDPOINT.startsWith('/')
       ? COMPLAINT_ENDPOINT
       : `/${COMPLAINT_ENDPOINT}`;
+
     return `${apiBase}${endpoint}`;
   }
 
   function getEquipmentApiUrl(overrideApiBaseUrl) {
-    const apiBase = normalizeBaseUrl(overrideApiBaseUrl || API_BASE_URL);
+    const apiBase = normalizeBaseUrl(
+      overrideApiBaseUrl || API_BASE_URL
+    );
+
     const endpoint = EQUIPMENT_ENDPOINT.startsWith('/')
       ? EQUIPMENT_ENDPOINT
       : `/${EQUIPMENT_ENDPOINT}`;
+
     return `${apiBase}${endpoint}`;
   }
 
