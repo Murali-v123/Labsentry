@@ -21,6 +21,20 @@
     var submitBtn = document.getElementById('loginSubmitBtn');
     var fillDemoBtn = document.getElementById('fillDemoBtn');
     var demoWrap = document.getElementById('demoFillWrap');
+    var togglePassBtn = document.getElementById('togglePasswordBtn');
+    var togglePassIcon = document.getElementById('togglePasswordIcon');
+
+    if (togglePassBtn && passEl) {
+      togglePassBtn.addEventListener('click', function () {
+        var showing = passEl.type === 'text';
+        passEl.type = showing ? 'password' : 'text';
+        togglePassBtn.setAttribute('aria-pressed', String(!showing));
+        togglePassBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+        if (togglePassIcon) {
+          togglePassIcon.className = showing ? 'bi bi-eye' : 'bi bi-eye-slash';
+        }
+      });
+    }
 
     try {
       if (global.sessionStorage.getItem('labsentry_session_expired') === '1') {
