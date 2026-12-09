@@ -23,7 +23,7 @@
     DATA_MODE: storedMode === 'api' || storedMode === 'sample' ? storedMode : 'api',
     API_BASE_URL: apiBase.replace(/\/+$/, ''),
     REQUEST_TIMEOUT_MS: 10000,
-    CURRENCY_SYMBOL: '₹',
+    CURRENCY_SYMBOL: '\u20B9',
     FAILURE_WINDOW_DAYS: 30,
     AUTH_TOKEN_KEY: 'labsentry_admin_token',
     AUTH_USER_KEY: 'labsentry_admin_user',
