@@ -46,6 +46,9 @@ function loadEnv(options = {}) {
     port: Number.isFinite(port) && port > 0 ? port : 5000,
     nodeEnv,
     mongoUri: process.env.MONGO_URI ? process.env.MONGO_URI.trim() : '',
+    studentFrontendUrl: (process.env.STUDENT_FRONTEND_URL || 'http://localhost:5500')
+      .trim()
+      .replace(/\/+$/, ''),
     frontendUrl:
       process.env.FRONTEND_URL ||
       'http://localhost:8080,http://127.0.0.1:8080,http://localhost:3000,http://localhost:5500,http://127.0.0.1:5500',

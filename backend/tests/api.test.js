@@ -192,6 +192,7 @@ describe('LabSentry API Integration Tests (Real MongoDB)', () => {
         equipmentId: eqId,
         equipmentName: 'Concurrent Test PC',
         labNumber: 'Test Lab',
+        equipmentType: 'Desktop Computer',
       });
     assert.equal(createEq.status, 201);
 

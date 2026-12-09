@@ -258,6 +258,73 @@ describe('LabSentry API Tests [Mocked DB]', () => {
     assert.deepEqual(s1.body, s2.body);
   });
 
+  it('POST /api/equipment enforces finalized 5 fields, generates QR, and POST /:id/regenerate-qr increments qrVersion', async () => {
+    setReadyState(1);
+
+    // Missing required equipmentType -> 400
+    const missingType = await request(app)
+      .post('/api/equipment')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        equipmentId: 'LAB-101-PC-99',
+        equipmentName: 'Test PC',
+        labNumber: 'Computer Lab 101',
+      });
+    assert.equal(missingType.status, 400);
+
+    mock.method(Equipment, 'findOne', () => ({ lean: async () => null }));
+    mock.method(Equipment, 'create', async (doc) => ({
+      ...doc,
+      _id: 'eq99',
+      isActive: true,
+      toObject() {
+        return { _id: 'eq99', ...doc, isActive: true };
+      },
+    }));
+
+    const created = await request(app)
+      .post('/api/equipment')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        equipmentId: ' lab-101-pc-99 ',
+        equipmentName: 'Dell OptiPlex 7090',
+        labNumber: 'Computer Lab 101',
+        equipmentType: 'Desktop Computer',
+        serialNumber: 'SN-12345',
+      });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.data.equipmentId, 'LAB-101-PC-99');
+    assert.equal(created.body.data.serialNumber, 'SN-12345');
+    assert.ok(created.body.data.qrTargetUrl.endsWith('/complaint.html?equipmentId=LAB-101-PC-99'));
+    assert.ok(created.body.data.qrDataUrl.startsWith('data:image/png;base64,'));
+
+    mock.restoreAll();
+    setReadyState(1);
+    mock.method(Equipment, 'findOneAndUpdate', async () => ({
+      equipmentId: 'LAB-101-PC-99',
+      equipmentName: 'Dell OptiPlex 7090',
+      labNumber: 'Computer Lab 101',
+      equipmentType: 'Desktop Computer',
+      qrVersion: 2,
+      toObject() {
+        return {
+          equipmentId: 'LAB-101-PC-99',
+          equipmentName: 'Dell OptiPlex 7090',
+          labNumber: 'Computer Lab 101',
+          equipmentType: 'Desktop Computer',
+          qrVersion: 2,
+        };
+      },
+    }));
+
+    const regen = await request(app)
+      .post('/api/equipment/LAB-101-PC-99/regenerate-qr')
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(regen.status, 200);
+    assert.equal(regen.body.data.qrVersion, 2);
+    assert.ok(regen.body.data.qrDataUrl.startsWith('data:image/png;base64,'));
+  });
+
   it('enforces login/complaint rate limits and CORS for 5500/8080', async () => {
     setReadyState(1);
     const limited = createApp(testConfig, { loginRateLimitMax: 1, complaintRateLimitMax: 1 });

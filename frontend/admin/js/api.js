@@ -148,7 +148,11 @@
       estimatedReplacementCost:
         typeof raw.estimatedReplacementCost === 'number' ? raw.estimatedReplacementCost : null,
       specs: raw.specs || '',
+      serialNumber: raw.serialNumber || '',
       qrCodeId: raw.qrCodeId || '',
+      qrVersion: typeof raw.qrVersion === 'number' ? raw.qrVersion : 1,
+      qrTargetUrl: raw.qrTargetUrl || '',
+      qrDataUrl: raw.qrDataUrl || '',
       isActive: raw.isActive !== false
     });
   }
@@ -518,6 +522,28 @@
       return apiFetch('/equipment/' + encodeURIComponent(equipmentId), {
         method: 'PATCH',
         body: payload
+      }).then(function (data) {
+        return { item: normalizeEquipment(data), source: 'api' };
+      });
+    },
+
+    getEquipmentQr: function (equipmentId) {
+      if (!equipmentId) return Promise.reject(new Error('Equipment ID is required.'));
+      if (getDataMode() === 'sample') {
+        return Promise.reject(new Error('Dynamic QR API is only available in Live API mode.'));
+      }
+      return apiFetch('/equipment/' + encodeURIComponent(equipmentId) + '/qr').then(function (data) {
+        return { item: data, source: 'api' };
+      });
+    },
+
+    regenerateEquipmentQr: function (equipmentId) {
+      if (!equipmentId) return Promise.reject(new Error('Equipment ID is required.'));
+      if (getDataMode() === 'sample') {
+        return Promise.reject(new Error('QR regeneration is only available in Live API mode.'));
+      }
+      return apiFetch('/equipment/' + encodeURIComponent(equipmentId) + '/regenerate-qr', {
+        method: 'POST'
       }).then(function (data) {
         return { item: normalizeEquipment(data), source: 'api' };
       });

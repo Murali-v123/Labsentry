@@ -89,7 +89,14 @@ describe('LabSentry QR Generation, Content & Scanning Verification', () => {
 
     setReadyState(1);
     mock.method(Equipment, 'findOne', () => ({ lean: async () => null }));
-    mock.method(Equipment, 'create', async (doc) => ({ _id: 'eq1', ...doc, isActive: true }));
+    mock.method(Equipment, 'create', async (doc) => ({
+      _id: 'eq1',
+      ...doc,
+      isActive: true,
+      toObject() {
+        return { _id: 'eq1', ...doc, isActive: true };
+      },
+    }));
 
     const res = await request(app)
       .post('/api/equipment')
@@ -98,6 +105,7 @@ describe('LabSentry QR Generation, Content & Scanning Verification', () => {
         equipmentId: 'LAB-999-TEST-01',
         equipmentName: 'QR Audit Test PC',
         labNumber: 'Lab 999',
+        equipmentType: 'Desktop Computer',
       });
 
     assert.equal(res.status, 201);

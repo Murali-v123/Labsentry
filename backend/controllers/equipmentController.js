@@ -1,17 +1,45 @@
+const QRCode = require('qrcode');
 const Equipment = require('../models/Equipment');
 const Complaint = require('../models/Complaint');
 const { CONDITIONS, MAINTENANCE_STATUSES } = require('../models/Equipment');
 const { normalizeEquipmentId } = require('../utils/normalize');
 const { isValidEquipmentId, isString, isStrictBoolean } = require('../utils/validators');
 
-const PUBLIC_EQUIPMENT_PROJECTION = 'equipmentId equipmentName equipmentType labNumber -_id';
+const PUBLIC_EQUIPMENT_PROJECTION = 'equipmentId equipmentName equipmentType labNumber isActive -_id';
+
+function getStudentBaseUrl(req) {
+  const configured =
+    (req.app && req.app.locals && req.app.locals.config && req.app.locals.config.studentFrontendUrl) ||
+    process.env.STUDENT_FRONTEND_URL ||
+    'http://localhost:5500';
+  return String(configured).trim().replace(/\/+$/, '');
+}
+
+function buildQrTargetUrl(equipmentId, studentBaseUrl) {
+  return `${studentBaseUrl}/complaint.html?equipmentId=${encodeURIComponent(equipmentId)}`;
+}
+
+async function generateQrDataUrl(targetUrl) {
+  return QRCode.toDataURL(targetUrl, {
+    type: 'image/png',
+    width: 420,
+    margin: 2,
+    errorCorrectionLevel: 'M',
+    color: {
+      dark: '#1E293B',
+      light: '#FFFFFF',
+    },
+  });
+}
 
 function validateOptionalEquipmentFields(body, target, errors) {
-  if (Object.prototype.hasOwnProperty.call(body, 'equipmentType')) {
-    if (!isString(body.equipmentType) || body.equipmentType.trim().length > 60) {
-      errors.push('equipmentType must be a string up to 60 characters');
+  if (Object.prototype.hasOwnProperty.call(body, 'serialNumber')) {
+    if (body.serialNumber === null || body.serialNumber === '') {
+      target.serialNumber = '';
+    } else if (!isString(body.serialNumber) || body.serialNumber.trim().length > 100) {
+      errors.push('serialNumber must be a string up to 100 characters');
     } else {
-      target.equipmentType = body.equipmentType.trim();
+      target.serialNumber = body.serialNumber.trim();
     }
   }
 
@@ -117,6 +145,20 @@ async function listEquipment(req, res, next) {
     }
 
     const equipment = await query.lean();
+
+    if (isAdmin) {
+      const studentBaseUrl = getStudentBaseUrl(req);
+      const enriched = equipment.map((item) => ({
+        ...item,
+        qrTargetUrl: buildQrTargetUrl(item.equipmentId, studentBaseUrl),
+      }));
+      return res.status(200).json({
+        success: true,
+        message: 'Equipment retrieved',
+        data: enriched,
+      });
+    }
+
     return res.status(200).json({
       success: true,
       message: 'Equipment retrieved',
@@ -160,10 +202,109 @@ async function getEquipmentById(req, res, next) {
       });
     }
 
+    const data = isAdmin
+      ? {
+          ...equipment,
+          qrTargetUrl: buildQrTargetUrl(equipment.equipmentId, getStudentBaseUrl(req)),
+        }
+      : equipment;
+
     return res.status(200).json({
       success: true,
       message: 'Equipment retrieved',
-      data: equipment,
+      data,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
+ * GET /api/equipment/:id/qr (Admin)
+ * Dynamically generates a PNG QR data URL for an equipment record.
+ */
+async function getEquipmentQr(req, res, next) {
+  try {
+    const normalizedId = normalizeEquipmentId(req.params.id);
+    if (!normalizedId || !isValidEquipmentId(normalizedId)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Equipment not found',
+      });
+    }
+
+    const equipment = await Equipment.findOne({ equipmentId: normalizedId }).lean();
+    if (!equipment) {
+      return res.status(404).json({
+        success: false,
+        message: 'Equipment not found',
+      });
+    }
+
+    const qrTargetUrl = buildQrTargetUrl(equipment.equipmentId, getStudentBaseUrl(req));
+    const qrDataUrl = await generateQrDataUrl(qrTargetUrl);
+
+    return res.status(200).json({
+      success: true,
+      message: 'QR code generated',
+      data: {
+        equipmentId: equipment.equipmentId,
+        equipmentName: equipment.equipmentName,
+        labNumber: equipment.labNumber,
+        equipmentType: equipment.equipmentType,
+        isActive: equipment.isActive !== false,
+        qrCodeId: equipment.qrCodeId || `QR-${equipment.equipmentId}`,
+        qrVersion: equipment.qrVersion || 1,
+        qrTargetUrl,
+        qrDataUrl,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
+ * POST /api/equipment/:id/regenerate-qr (Admin)
+ * Increments qrVersion and returns a fresh QR without duplicating equipment or losing history.
+ */
+async function regenerateEquipmentQr(req, res, next) {
+  try {
+    const normalizedId = normalizeEquipmentId(req.params.id);
+    if (!normalizedId || !isValidEquipmentId(normalizedId)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Equipment not found',
+      });
+    }
+
+    const updated = await Equipment.findOneAndUpdate(
+      { equipmentId: normalizedId },
+      {
+        $inc: { qrVersion: 1 },
+        $set: { qrCodeId: `QR-${normalizedId}` },
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({
+        success: false,
+        message: 'Equipment not found',
+      });
+    }
+
+    const qrTargetUrl = buildQrTargetUrl(updated.equipmentId, getStudentBaseUrl(req));
+    const qrDataUrl = await generateQrDataUrl(qrTargetUrl);
+
+    return res.status(200).json({
+      success: true,
+      message: 'QR code regenerated',
+      data: {
+        ...updated.toObject(),
+        qrTargetUrl,
+        qrDataUrl,
+      },
     });
   } catch (err) {
     return next(err);
@@ -218,6 +359,8 @@ async function getEquipmentComplaints(req, res, next) {
 
 /**
  * POST /api/equipment (Admin)
+ * Registers equipment with the finalized 5 fields (equipmentName, equipmentId, labNumber, equipmentType, optional serialNumber)
+ * and dynamically generates its QR code.
  */
 async function createEquipment(req, res, next) {
   try {
@@ -250,14 +393,24 @@ async function createEquipment(req, res, next) {
       body.labNumber.trim().length === 0 ||
       body.labNumber.trim().length > 60
     ) {
-      errors.push('labNumber must be a non-empty string up to 60 characters');
+      errors.push('labNumber (Lab Name) must be a non-empty string up to 60 characters');
+    }
+
+    if (
+      !isString(body.equipmentType) ||
+      body.equipmentType.trim().length === 0 ||
+      body.equipmentType.trim().length > 60
+    ) {
+      errors.push('equipmentType must be a non-empty string up to 60 characters');
     }
 
     const doc = {
       equipmentId: normalizedId,
       equipmentName: isString(body.equipmentName) ? body.equipmentName.trim() : '',
       labNumber: isString(body.labNumber) ? body.labNumber.trim() : '',
+      equipmentType: isString(body.equipmentType) ? body.equipmentType.trim() : '',
       qrCodeId: normalizedId ? `QR-${normalizedId}` : '',
+      qrVersion: 1,
     };
 
     if (Object.prototype.hasOwnProperty.call(body, 'isActive')) {
@@ -287,10 +440,17 @@ async function createEquipment(req, res, next) {
     }
 
     const equipment = await Equipment.create(doc);
+    const qrTargetUrl = buildQrTargetUrl(equipment.equipmentId, getStudentBaseUrl(req));
+    const qrDataUrl = await generateQrDataUrl(qrTargetUrl);
+
     return res.status(201).json({
       success: true,
-      message: 'Equipment registered',
-      data: equipment,
+      message: 'Equipment registered and QR code generated',
+      data: {
+        ...equipment.toObject(),
+        qrTargetUrl,
+        qrDataUrl,
+      },
     });
   } catch (err) {
     return next(err);
@@ -347,9 +507,21 @@ async function updateEquipment(req, res, next) {
         body.labNumber.trim().length === 0 ||
         body.labNumber.trim().length > 60
       ) {
-        errors.push('labNumber must be a non-empty string up to 60 characters');
+        errors.push('labNumber (Lab Name) must be a non-empty string up to 60 characters');
       } else {
         updates.labNumber = body.labNumber.trim();
+      }
+    }
+
+    if (Object.prototype.hasOwnProperty.call(body, 'equipmentType')) {
+      if (
+        !isString(body.equipmentType) ||
+        body.equipmentType.trim().length === 0 ||
+        body.equipmentType.trim().length > 60
+      ) {
+        errors.push('equipmentType must be a non-empty string up to 60 characters');
+      } else {
+        updates.equipmentType = body.equipmentType.trim();
       }
     }
 
@@ -394,7 +566,10 @@ async function updateEquipment(req, res, next) {
     return res.status(200).json({
       success: true,
       message: 'Equipment updated',
-      data: updated,
+      data: {
+        ...updated.toObject(),
+        qrTargetUrl: buildQrTargetUrl(updated.equipmentId, getStudentBaseUrl(req)),
+      },
     });
   } catch (err) {
     return next(err);
@@ -404,6 +579,8 @@ async function updateEquipment(req, res, next) {
 module.exports = {
   listEquipment,
   getEquipmentById,
+  getEquipmentQr,
+  regenerateEquipmentQr,
   getEquipmentComplaints,
   createEquipment,
   updateEquipment,

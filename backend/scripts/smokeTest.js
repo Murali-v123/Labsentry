@@ -65,7 +65,7 @@ async function run() {
     body: JSON.stringify({
       equipmentId: tempId,
       equipmentName: 'Smoke Test PC',
-      equipmentType: 'Desktop Workstation',
+      equipmentType: 'Desktop Computer',
       labNumber: 'Smoke Lab',
     }),
   });

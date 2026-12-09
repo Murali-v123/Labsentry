@@ -85,11 +85,22 @@ const equipmentSchema = new mongoose.Schema(
       maxlength: [300, 'specs cannot exceed 300 characters'],
       default: '',
     },
+    serialNumber: {
+      type: String,
+      trim: true,
+      maxlength: [100, 'serialNumber cannot exceed 100 characters'],
+      default: '',
+    },
     qrCodeId: {
       type: String,
       trim: true,
       maxlength: [60, 'qrCodeId cannot exceed 60 characters'],
       default: '',
+    },
+    qrVersion: {
+      type: Number,
+      min: [1, 'qrVersion must be >= 1'],
+      default: 1,
     },
     isActive: {
       type: Boolean,
