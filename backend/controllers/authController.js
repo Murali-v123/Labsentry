@@ -29,6 +29,14 @@ async function login(req, res, next) {
     }
 
     const config = req.app.locals.config;
+    if (!config || typeof config.jwtSecret !== 'string' || !config.jwtSecret.trim()) {
+      console.error('[AUTH] JWT_SECRET is not configured');
+      return res.status(500).json({
+        success: false,
+        message: 'Authentication configuration error',
+      });
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
     const emailMatches = normalizedEmail === config.adminEmail;
     const hashToCompare = emailMatches ? config.adminPasswordHash : DUMMY_BCRYPT_HASH;
