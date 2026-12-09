@@ -257,6 +257,7 @@ async function createEquipment(req, res, next) {
       equipmentId: normalizedId,
       equipmentName: isString(body.equipmentName) ? body.equipmentName.trim() : '',
       labNumber: isString(body.labNumber) ? body.labNumber.trim() : '',
+      qrCodeId: normalizedId ? `QR-${normalizedId}` : '',
     };
 
     if (Object.prototype.hasOwnProperty.call(body, 'isActive')) {

@@ -11,7 +11,7 @@ const path = require('path');
 const QRCode = require('qrcode');
 
 const config = require('../config/config');
-const { getAllEquipment } = require('./equipment');
+const { getAllEquipment, validateEquipmentList, normalizeEquipmentId } = require('./equipment');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const QR_OUTPUT_DIR = path.join(ROOT_DIR, 'qr-codes');
@@ -78,11 +78,30 @@ function writePublicRuntimeBundle(baseUrl, apiBaseUrl, manifestItems) {
   fs.writeFileSync(PUBLIC_DATA_FILE, content, 'utf8');
 }
 
+async function fetchEquipmentFromApi(apiBaseUrl) {
+  const endpoint = config.getEquipmentApiUrl(apiBaseUrl);
+  const res = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+  const payload = await res.json().catch(() => null);
+  if (!res.ok || !payload || !Array.isArray(payload.data)) {
+    throw new Error(`Failed to fetch equipment from ${endpoint} (HTTP ${res.status})`);
+  }
+  const mapped = payload.data.map((item) => ({
+    equipmentId: normalizeEquipmentId(item.equipmentId),
+    computerName: String(item.equipmentName || item.computerName || '').trim(),
+    labName: String(item.labNumber || item.labName || '').trim(),
+  }));
+  validateEquipmentList(mapped);
+  return mapped;
+}
+
 async function generateAllQRCodes() {
   const argv = process.argv.slice(2);
   const baseUrl = resolveUrlArg(argv, '--base-url', 'BASE_URL', config.BASE_URL);
   const apiBaseUrl = resolveUrlArg(argv, '--api-base-url', 'API_BASE_URL', config.API_BASE_URL);
-  const equipmentList = getAllEquipment();
+  const fromApi = argv.includes('--from-api');
+  const equipmentList = fromApi
+    ? await fetchEquipmentFromApi(apiBaseUrl)
+    : getAllEquipment();
 
   console.log('==============================================');
   console.log('LabSentry QR Code Generation');
